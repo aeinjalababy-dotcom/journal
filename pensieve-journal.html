@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pensieve — Your Magical Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════
+   ROOT DESIGN SYSTEM  (matches project exactly)
+════════════════════════════════════════════ */
+:root {
+  --bg-deep: #060810;
+  --bg-dark: #0B1020;
+  --bg-mid: #111827;
+  --gold: #D4AF37;
+  --gold-light: #F0D060;
+  --gold-dim: #8B6914;
+  --magic: #7F5AF0;
+  --magic-light: #A78BFA;
+  --parchment: #EAD7B7;
+  --ember: #E55A1C;
+  --text-primary: #F0E8D0;
+  --text-secondary: #A89878;
+  --text-muted: #5A4A38;
+  --glass: rgba(255,255,255,0.04);
+  --glass-border: rgba(212,175,55,0.15);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  background:var(--bg-deep);
+  color:var(--text-primary);
+  min-height:100vh;
+  overflow:hidden;
+  cursor:none;
+  user-select:none;
+}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg-deep);}
+::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:3px;}
+::selection{background:rgba(212,175,55,0.3);color:var(--gold-light);}
+
+/* ════════ CURSOR ════════ */
+#cursor-dot{
+  width:8px;height:8px;background:var(--gold);border-radius:50%;
+  position:fixed;pointer-events:none;z-index:99999;
+  transform:translate(-50%,-50%);transition:transform .1s;
+  mix-blend-mode:difference;
+}
+#cursor-ring{
+  width:32px;height:32px;border:1px solid rgba(212,175,55,.6);
+  border-radius:50%;position:fixed;pointer-events:none;z-index:99998;
+  transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s,background .2s;
+}
+#cursor-ring.hover{width:48px;height:48px;border-color:var(--gold);background:rgba(212,175,55,.06);}
+
+.spark{
+  position:fixed;pointer-events:none;z-index:99997;border-radius:50%;
+  animation:sparkFade .6s ease forwards;
+}
+@keyframes sparkFade{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(0)}}
+
+/* ════════ GLOBAL ANIMATIONS ════════ */
+@keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}33%{transform:translateY(-8px) rotate(.5deg)}66%{transform:translateY(-4px) rotate(-.5deg)}}
+@keyframes twinkle{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+@keyframes flicker{0%,100%{opacity:1;transform:scaleY(1) skewX(0)}25%{opacity:.8;transform:scaleY(.95) skewX(1deg)}50%{opacity:.9;transform:scaleY(1.02) skewX(-1deg)}75%{opacity:.85;transform:scaleY(.98) skewX(.5deg)}}
+@keyframes fogDrift{0%{transform:translateX(-100%);opacity:0}10%{opacity:.25}90%{opacity:.25}100%{transform:translateX(100vw) translateY(-20px);opacity:0}}
+@keyframes inkWrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0% 0 0)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.6);opacity:.4}}
+@keyframes barAnim{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes trainRide{from{left:-420px}to{left:110vw}}
+@keyframes steamRise{from{transform:translateY(0) scale(1);opacity:.7}to{transform:translateY(-50px) scale(2.5);opacity:0}}
+@keyframes lightning{0%,94%,100%{opacity:0}95%{opacity:1}96%{opacity:0}97%{opacity:.9}98%{opacity:0}}
+@keyframes castleGlow{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes winFlicker{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes modalIn{from{opacity:0;transform:scale(.88) translateY(24px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* ════════ GLOBAL COMPONENTS ════════ */
+.btn-magical{
+  font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:.1em;
+  padding:.75rem 2rem;
+  background:linear-gradient(135deg,rgba(212,175,55,.15),rgba(127,90,240,.15));
+  border:1px solid var(--gold-dim);color:var(--gold-light);
+  border-radius:4px;cursor:none;transition:all .3s;position:relative;overflow:hidden;
+}
+.btn-magical::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(212,175,55,.2),rgba(127,90,240,.2));opacity:0;transition:opacity .3s;}
+.btn-magical:hover::before{opacity:1;}
+.btn-magical:hover{border-color:var(--gold);box-shadow:0 0 20px rgba(212,175,55,.3),0 0 40px rgba(212,175,55,.1);transform:translateY(-1px);}
+.btn-magical:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+.magical-input{
+  background:rgba(255,255,255,.03);border:1px solid rgba(212,175,55,.2);
+  color:var(--text-primary);font-family:'Cormorant Garamond',serif;font-size:1.1rem;
+  padding:.75rem 1rem;border-radius:4px;width:100%;transition:all .3s;outline:none;
+}
+.magical-input:focus{border-color:var(--gold);box-shadow:0 0 20px rgba(212,175,55,.15);background:rgba(212,175,55,.03);}
+.magical-input::placeholder{color:var(--text-muted);}
+
+/* ════════ PAGES ════════ */
+.page{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .7s ease;}
+.page.active{opacity:1;pointer-events:all;}
+
+/* ════════════════════════════════════════════
+   PAGE 0 — CINEMATIC INTRO
+════════════════════════════════════════════ */
+#pg-intro{
+  flex-direction:column;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 20%,#1a0820 0%,var(--bg-deep) 65%);
+}
+
+/* stars */
+#star-field{position:absolute;inset:0;pointer-events:none;z-index:0;}
+
+/* fog layers */
+.fog{position:absolute;left:0;width:200%;border-radius:50%;filter:blur(24px);animation:fogDrift linear infinite;pointer-events:none;z-index:1;}
+
+/* castle */
+.castle-wrap{position:absolute;bottom:0;left:0;right:0;pointer-events:none;z-index:2;}
+.castle-glow-base{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:700px;height:180px;background:radial-gradient(ellipse at 50% 100%,rgba(212,175,55,.18) 0%,transparent 70%);animation:castleGlow 4s ease-in-out infinite;pointer-events:none;}
+.win{animation:winFlicker 3s ease-in-out infinite;}
+
+/* lightning */
+.lightning{position:absolute;top:4%;width:3px;height:90px;background:linear-gradient(to bottom,#fff,rgba(212,175,55,.8),transparent);opacity:0;pointer-events:none;z-index:3;}
+.ltn-1{right:18%;animation:lightning 9s ease-in-out infinite;}
+.ltn-2{left:14%;animation:lightning 9s ease-in-out infinite 4.5s;}
+
+/* candles */
+.candle{position:absolute;pointer-events:none;z-index:3;animation:float 6s ease-in-out infinite;}
+.candle-flame{width:8px;height:16px;background:linear-gradient(to top,#FF6B00,#FFDD95,#fff);border-radius:50% 50% 30% 30%;margin:0 auto;animation:flicker .15s ease-in-out infinite;box-shadow:0 0 8px #FFDD95,0 0 22px rgba(255,150,0,.5);}
+.candle-glow{position:absolute;top:-10px;left:-10px;width:28px;height:28px;background:radial-gradient(circle,rgba(255,220,100,.28) 0%,transparent 70%);border-radius:50%;}
+.candle-wax{width:10px;height:22px;background:linear-gradient(to bottom,#EAD7B7,#C9B48A);margin:0 auto;border-radius:2px;}
+
+/* owls */
+.owl{position:absolute;font-size:22px;pointer-events:none;z-index:4;opacity:.7;filter:drop-shadow(0 0 8px rgba(212,175,55,.5));animation:trainRide linear infinite;}
+
+/* train */
+.train-track{position:absolute;left:0;right:0;height:4px;pointer-events:none;z-index:3;background:repeating-linear-gradient(90deg,#8b6914 0,#8b6914 28px,transparent 28px,transparent 48px);opacity:.5;}
+.train-wrap{position:absolute;animation:trainRide 20s linear infinite;pointer-events:none;z-index:4;}
+.steam-puff{position:absolute;top:-28px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.45),transparent);animation:steamRise .9s ease-out infinite;}
+
+/* intro text */
+.intro-center{position:relative;z-index:10;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:220px;}
+.intro-orb{font-size:3.4rem;filter:drop-shadow(0 0 28px rgba(212,175,55,.9));animation:float 4s ease-in-out infinite;}
+.intro-title{font-family:'Cinzel Decorative',serif;font-size:clamp(30px,5.5vw,62px);color:var(--gold);letter-spacing:4px;text-shadow:0 0 50px rgba(212,175,55,.7),0 0 100px rgba(212,175,55,.2);animation:fadeIn 1.6s ease-out .6s both;}
+.intro-sub{font-family:'Cinzel',serif;font-size:clamp(10px,1.6vw,15px);color:rgba(212,175,55,.55);letter-spacing:8px;text-transform:uppercase;animation:fadeIn 1.6s ease-out 1s both;}
+.intro-divider{width:280px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:fadeIn 1.6s ease-out 1.4s both;}
+.intro-quote{font-family:'Great Vibes',cursive;font-size:1.2rem;color:rgba(212,175,55,.45);animation:fadeIn 1.6s ease-out 1.7s both;}
+.intro-btn{animation:fadeIn 1.6s ease-out 2.2s both;font-size:.82rem;letter-spacing:5px;}
+
+/* moon */
+.moon{position:absolute;top:8%;right:14%;width:78px;height:78px;background:radial-gradient(circle at 35% 35%,#F0E8C0,#D4C080);border-radius:50%;box-shadow:0 0 40px rgba(240,232,192,.35),0 0 80px rgba(212,175,55,.12);z-index:2;transition:transform .2s ease-out;}
+
+/* ════════════════════════════════════════════
+   PAGE 1 — LOGIN / REGISTER
+════════════════════════════════════════════ */
+#pg-login{flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#1a0820 0%,var(--bg-deep) 65%);}
+
+.login-card{
+  position:relative;z-index:10;width:100%;max-width:460px;margin:0 1rem;
+  animation:modalIn .8s cubic-bezier(.25,.46,.45,.94) both;
+}
+.login-logo-wrap{text-align:center;margin-bottom:1.5rem;}
+.login-logo-emoji{font-size:3rem;display:block;margin-bottom:.5rem;filter:drop-shadow(0 0 20px rgba(212,175,55,.8));animation:float 4s ease-in-out infinite;}
+.login-logo-title{font-family:'Cinzel',serif;font-size:2.2rem;font-weight:700;background:linear-gradient(135deg,#D4AF37,#F0D060,#D4AF37);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.08em;}
+.login-logo-sub{font-family:'Great Vibes',cursive;font-size:1.3rem;color:rgba(212,175,55,.55);margin-top:.2rem;}
+.login-box{
+  background:linear-gradient(135deg,rgba(11,16,32,.97) 0%,rgba(17,24,39,.97) 100%);
+  border:1px solid rgba(212,175,55,.18);border-radius:12px;padding:2.5rem;
+  backdrop-filter:blur(20px);
+  box-shadow:0 0 60px rgba(0,0,0,.85),0 0 30px rgba(212,175,55,.04),inset 0 1px 0 rgba(212,175,55,.08);
+}
+.mode-toggle{display:flex;margin-bottom:2rem;background:rgba(255,255,255,.025);border:1px solid rgba(212,175,55,.1);border-radius:6px;padding:4px;gap:4px;}
+.mode-btn{flex:1;padding:.6rem;font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:.08em;border-radius:4px;cursor:none;transition:all .3s;border:1px solid transparent;background:transparent;color:rgba(212,175,55,.4);}
+.mode-btn.active{background:linear-gradient(135deg,rgba(212,175,55,.18),rgba(127,90,240,.1));border-color:rgba(212,175,55,.3);color:var(--gold);}
+.form-group{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.2rem;}
+.form-label{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.1em;color:rgba(212,175,55,.6);}
+.house-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
+.house-btn{padding:.5rem;font-family:'Cinzel',serif;font-size:.68rem;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.4);border-radius:4px;cursor:none;transition:all .2s;}
+.house-btn.active{box-shadow:0 0 12px currentColor;}
+.error-box{padding:.5rem;background:rgba(229,90,28,.1);border:1px solid rgba(229,90,28,.3);border-radius:4px;color:#E55A1C;font-size:.85rem;font-style:italic;text-align:center;margin-bottom:.8rem;}
+.demo-link{background:none;border:none;color:rgba(212,175,55,.4);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.85rem;cursor:none;text-decoration:underline;text-decoration-color:rgba(212,175,55,.2);transition:color .2s;display:block;text-align:center;margin-top:.6rem;}
+.demo-link:hover{color:rgba(212,175,55,.8);}
+.login-footer{text-align:center;margin-top:1.2rem;font-family:'Great Vibes',cursive;font-size:1rem;color:rgba(212,175,55,.28);}
+
+/* ════════════════════════════════════════════
+   PAGE 2 — DASHBOARD (GRIMOIRE)
+════════════════════════════════════════════ */
+#pg-dashboard{align-items:stretch;flex-direction:row;overflow:hidden;}
+
+/* NAVBAR */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;height:64px;
+  background:linear-gradient(to bottom,rgba(6,8,16,.98),rgba(6,8,16,.82));
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(212,175,55,.1);
+  display:flex;align-items:center;justify-content:space-between;padding:0 2rem;
+}
+.nav-logo{display:flex;align-items:center;gap:.6rem;cursor:none;}
+.nav-logo-icon{font-size:1.4rem;filter:drop-shadow(0 0 8px rgba(212,175,55,.6));}
+.nav-logo-text{font-family:'Cinzel',serif;font-size:1.1rem;font-weight:700;background:linear-gradient(135deg,#D4AF37,#F0D060);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.1em;}
+.nav-links{display:flex;gap:2rem;align-items:center;}
+.nav-link{background:none;border:none;font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.15em;color:rgba(212,175,55,.4);cursor:none;transition:all .2s;border-bottom:1px solid transparent;padding-bottom:2px;}
+.nav-link.active{color:var(--gold);border-bottom-color:var(--gold);}
+.nav-user{display:flex;align-items:center;gap:1rem;}
+.nav-username{font-family:'Cinzel',serif;font-size:.75rem;color:var(--gold);text-align:right;}
+.nav-house{font-size:.65rem;font-family:'Cormorant Garamond',serif;text-align:right;}
+.nav-logout{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.08em;padding:.4rem .9rem;background:rgba(229,90,28,.08);border:1px solid rgba(229,90,28,.2);color:rgba(229,90,28,.6);border-radius:4px;cursor:none;transition:all .2s;}
+.nav-logout:hover{color:#E55A1C;border-color:#E55A1C;}
+.nav-avatar{width:34px;height:34px;border-radius:50%;border:1px solid rgba(212,175,55,.4);display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(212,175,55,.06);cursor:none;transition:all .3s;box-shadow:0 0 12px rgba(212,175,55,.2);}
+.nav-avatar:hover{box-shadow:0 0 24px rgba(212,175,55,.5);border-color:var(--gold);}
+
+/* DASHBOARD LAYOUT */
+.dash-wrap{width:100%;max-width:1220px;margin:0 auto;padding:2.5rem 1.5rem;padding-top:calc(64px + 2.5rem);position:relative;z-index:5;overflow-y:auto;height:100vh;}
+.dash-wrap::-webkit-scrollbar{width:5px;}
+.dash-wrap::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:3px;}
+
+.dash-header{margin-bottom:2.5rem;animation:slideUp .8s ease both;}
+.dash-greeting{font-family:'Great Vibes',cursive;font-size:1.2rem;color:rgba(212,175,55,.5);margin-bottom:.3rem;}
+.dash-title{font-family:'Cinzel',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;background:linear-gradient(135deg,#D4AF37 0%,#F0D060 50%,#D4AF37 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;}
+.dash-subtitle{font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(212,175,55,.4);margin-top:.4rem;font-style:italic;}
+
+.controls-row{display:flex;gap:1rem;margin-bottom:2rem;flex-wrap:wrap;align-items:center;animation:slideUp .8s .15s ease both;}
+.mood-filters{display:flex;gap:.4rem;flex-wrap:wrap;}
+.mood-pill{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.08em;padding:.35rem .75rem;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.35);border-radius:4px;cursor:none;transition:all .2s;}
+.mood-pill.active{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.5);color:var(--gold);}
+
+/* journal grid */
+.journal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;}
+.empty-state{text-align:center;padding:5rem 2rem;border:1px dashed rgba(212,175,55,.1);border-radius:12px;animation:fadeIn .5s ease both;}
+.empty-icon{font-size:3rem;margin-bottom:1rem;display:block;}
+.empty-title{font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:.1em;color:rgba(212,175,55,.4);}
+.empty-sub{font-family:'Cormorant Garamond',serif;font-style:italic;color:rgba(212,175,55,.25);margin-top:.5rem;}
+
+/* ════════ JOURNAL CARD ════════ */
+.jcard{
+  background:linear-gradient(135deg,rgba(11,16,32,.96) 0%,rgba(17,24,39,.92) 100%);
+  border-radius:8px;padding:1.5rem;cursor:none;position:relative;overflow:hidden;
+  transition:all .3s;animation:slideUp .5s ease both;
+}
+.jcard:hover{transform:translateY(-3px);}
+.jcard-stripe{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--mc),transparent);}
+.jcard-orb{position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:radial-gradient(circle,var(--mg) 0%,transparent 70%);border-radius:50%;pointer-events:none;}
+.jcard-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem;}
+.jcard-mood{display:flex;align-items:center;gap:.6rem;}
+.jcard-mood-emoji{font-size:1.4rem;}
+.jcard-mood-badge{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.1em;padding:.2rem .5rem;border-radius:3px;}
+.jcard-date{font-size:.75rem;color:rgba(212,175,55,.4);font-style:italic;}
+.jcard-title{font-family:'Cinzel',serif;font-size:1rem;font-weight:600;color:#F0E8D0;margin-bottom:.6rem;line-height:1.3;}
+.jcard-preview{font-family:'Cormorant Garamond',serif;font-size:.95rem;color:rgba(240,232,208,.5);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.jcard-footer{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;}
+.jcard-tags{display:flex;gap:.4rem;flex-wrap:wrap;}
+.jcard-tag{font-size:.65rem;font-family:'Cinzel',serif;color:rgba(212,175,55,.5);background:rgba(212,175,55,.07);padding:.15rem .4rem;border-radius:3px;border:1px solid rgba(212,175,55,.1);}
+.jcard-del{background:none;border:none;color:rgba(229,90,28,.3);font-size:.85rem;cursor:none;transition:color .2s;padding:.2rem;}
+.jcard-del:hover{color:rgba(229,90,28,.85);}
+
+/* ════════════════════════════════════════════
+   PAGE 3 — STATS (PROPHECY HALL)
+════════════════════════════════════════════ */
+#pg-stats{flex-direction:column;overflow:hidden;}
+.stats-wrap{width:100%;max-width:900px;margin:0 auto;padding:2.5rem 1.5rem;padding-top:calc(64px + 2.5rem);position:relative;z-index:5;overflow-y:auto;height:100vh;}
+.stats-header{text-align:center;margin-bottom:3rem;animation:slideUp .7s ease both;}
+.stats-orb{font-size:3rem;margin-bottom:1rem;display:block;filter:drop-shadow(0 0 20px rgba(127,90,240,.8));animation:float 4s ease-in-out infinite;}
+.stats-title{font-family:'Cinzel',serif;font-size:clamp(1.5rem,4vw,2.5rem);background:linear-gradient(135deg,#7F5AF0,#A78BFA,#D4AF37);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.1em;}
+.stats-sub{font-family:'Cormorant Garamond',serif;font-style:italic;color:rgba(212,175,55,.4);margin-top:.5rem;}
+.stat-orbs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2.5rem;}
+.stat-orb{display:flex;flex-direction:column;align-items:center;gap:.8rem;padding:1.5rem;border-radius:12px;animation:slideUp .6s ease both;}
+.stat-orb-emoji{font-size:2.5rem;}
+.stat-orb-val{font-family:'Cinzel',serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;line-height:1;}
+.stat-orb-label{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.15em;color:rgba(212,175,55,.5);}
+
+.mood-chart{background:rgba(11,16,32,.95);border:1px solid rgba(212,175,55,.14);border-radius:12px;padding:2rem;margin-bottom:2rem;animation:slideUp .7s .2s ease both;}
+.mood-chart h2{font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:.15em;color:rgba(212,175,55,.6);margin-bottom:1.5rem;}
+.mood-bar-row{display:flex;align-items:center;gap:1rem;margin-bottom:.8rem;}
+.mood-bar-emoji{font-size:1.2rem;width:28px;}
+.mood-bar-label{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.08em;width:90px;}
+.mood-bar-track{flex:1;height:6px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;}
+.mood-bar-fill{height:100%;border-radius:3px;transition:width 1s ease;}
+.mood-bar-count{font-family:'Cinzel',serif;font-size:.7rem;width:24px;text-align:right;}
+
+.prophecy-box{text-align:center;padding:2.5rem;background:radial-gradient(ellipse at center,rgba(127,90,240,.07) 0%,rgba(11,16,32,.95) 70%);border:1px solid rgba(127,90,240,.2);border-radius:12px;box-shadow:0 0 40px rgba(127,90,240,.04);animation:slideUp .7s .4s ease both;}
+.prophecy-label{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.2em;color:rgba(127,90,240,.6);margin-bottom:1rem;}
+.prophecy-text{font-family:'Great Vibes',cursive;font-size:clamp(1.2rem,3vw,1.8rem);color:#A78BFA;line-height:1.6;font-style:italic;animation:inkWrite 1.5s 1s ease both;}
+
+.level-bar{margin-top:1.5rem;padding:1.5rem;background:rgba(11,16,32,.95);border:1px solid rgba(212,175,55,.1);border-radius:12px;animation:slideUp .7s .5s ease both;}
+.level-bar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;}
+.level-bar-track{height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden;}
+.level-bar-fill{height:100%;background:linear-gradient(90deg,#7F5AF0,#D4AF37);border-radius:4px;box-shadow:0 0 10px rgba(127,90,240,.5);transition:width 1s ease;}
+.level-bar-hint{font-family:'Cormorant Garamond',serif;font-size:.85rem;font-style:italic;color:rgba(212,175,55,.3);margin-top:.6rem;}
+
+/* ════════════════════════════════════════════
+   MODALS — EDITOR + VIEWER + CHARACTER
+════════════════════════════════════════════ */
+.modal-backdrop{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .35s;}
+.modal-backdrop.open{opacity:1;pointer-events:all;}
+.modal-box{width:100%;max-width:680px;background:linear-gradient(160deg,#0B1020 0%,#111827 100%);border-radius:12px;overflow:hidden;box-shadow:0 0 100px rgba(0,0,0,.95);max-height:90vh;display:flex;flex-direction:column;animation:modalIn .4s ease both;}
+.modal-top-bar{height:3px;background:linear-gradient(90deg,transparent,var(--mc,#D4AF37),transparent);}
+.modal-header{padding:1.5rem 2rem 1rem;border-bottom:1px solid rgba(212,175,55,.1);display:flex;justify-content:space-between;align-items:center;}
+.modal-title{font-family:'Cinzel',serif;font-size:1rem;color:rgba(212,175,55,.7);letter-spacing:.15em;}
+.modal-close{background:none;border:none;color:rgba(212,175,55,.4);font-size:1.2rem;cursor:none;transition:color .2s;}
+.modal-close:hover{color:rgba(212,175,55,.9);}
+.modal-body{padding:1.5rem 2rem;overflow-y:auto;flex:1;}
+.modal-body::-webkit-scrollbar{width:4px;}
+.modal-body::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:2px;}
+.modal-footer{padding:1rem 2rem 1.5rem;border-top:1px solid rgba(212,175,55,.1);display:flex;justify-content:flex-end;gap:1rem;}
+.modal-btn-ghost{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.08em;padding:.6rem 1.5rem;background:none;border:1px solid rgba(212,175,55,.15);color:rgba(212,175,55,.5);border-radius:4px;cursor:none;transition:all .2s;}
+.modal-btn-ghost:hover{background:rgba(212,175,55,.06);}
+.modal-btn-primary{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.08em;padding:.6rem 1.8rem;border-radius:4px;cursor:none;transition:all .2s;}
+.modal-btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+
+.editor-title-input{background:transparent;border:none;border-bottom:1px solid rgba(212,175,55,.2);border-radius:0;font-family:'Cinzel',serif;font-size:1.4rem;padding:.5rem 0;color:var(--text-primary);width:100%;outline:none;margin-bottom:1.2rem;}
+.editor-title-input::placeholder{color:var(--text-muted);}
+.mood-selector{display:flex;gap:.5rem;flex-wrap:wrap;}
+.mood-sel-btn{padding:.4rem .8rem;font-family:'Cormorant Garamond',serif;font-size:.85rem;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.4);border-radius:4px;cursor:none;transition:all .2s;}
+.mood-sel-btn.active{box-shadow:0 0 10px currentColor;}
+.editor-textarea{resize:vertical;min-height:200px;line-height:1.8;font-style:italic;font-size:1.05rem;}
+
+/* viewer */
+.viewer-parchment-header{padding:2rem 2.5rem 1.5rem;border-bottom:1px solid rgba(212,175,55,.1);position:relative;background:radial-gradient(ellipse at top,rgba(var(--mc-rgb),.06) 0%,transparent 60%);}
+.viewer-mood-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem;}
+.viewer-emoji{font-size:2rem;}
+.viewer-mood-badge{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.12em;padding:.2rem .6rem;border-radius:3px;}
+.viewer-date{color:rgba(212,175,55,.3);font-size:.8rem;font-style:italic;margin-left:auto;margin-right:5rem;}
+.viewer-title{font-family:'Cinzel',serif;font-size:1.6rem;font-weight:700;color:#F0E8D0;line-height:1.3;animation:inkWrite .8s .3s ease both;}
+.viewer-actions{position:absolute;top:1.5rem;right:1.5rem;display:flex;gap:.8rem;}
+.viewer-edit-btn{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.1em;padding:.4rem 1rem;border-radius:4px;cursor:none;transition:all .2s;}
+.viewer-content p{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:#C8B890;line-height:1.9;margin-bottom:1rem;font-style:italic;}
+
+/* character modal */
+.char-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.char-item{display:flex;flex-direction:column;align-items:center;padding:14px 8px;border:1px solid rgba(212,175,55,.15);border-radius:6px;cursor:none;transition:all .3s;background:rgba(240,210,160,.04);text-align:center;}
+.char-item:hover{background:rgba(212,175,55,.1);border-color:rgba(212,175,55,.4);transform:scale(1.04);}
+.char-item.selected{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.6);box-shadow:0 0 14px rgba(212,175,55,.2);}
+.char-emoji{font-size:2.4rem;display:block;margin-bottom:6px;}
+.char-name{font-family:'Cinzel',serif;font-size:.7rem;color:#F0E8D0;font-weight:600;}
+.char-role{font-size:.62rem;color:rgba(212,175,55,.5);margin-top:2px;}
+.char-house-pill{font-size:.58rem;padding:2px 6px;border-radius:3px;margin-top:4px;letter-spacing:1px;text-transform:uppercase;}
+
+/* ════════ MUSIC VISUALIZER ════════ */
+.music-vis{display:flex;gap:2px;align-items:center;height:14px;}
+.music-vis .bar{width:3px;background:var(--gold);border-radius:1px;opacity:.7;animation:barAnim .8s ease-in-out infinite;}
+.music-vis .bar:nth-child(1){height:4px;animation-delay:0s}
+.music-vis .bar:nth-child(2){height:10px;animation-delay:.15s}
+.music-vis .bar:nth-child(3){height:6px;animation-delay:.3s}
+.music-vis .bar:nth-child(4){height:12px;animation-delay:.45s}
+.music-vis .bar:nth-child(5){height:5px;animation-delay:.6s}
+.music-vis.paused .bar{animation-play-state:paused;}
+
+.music-ctrl{display:flex;align-items:center;gap:8px;background:rgba(212,175,55,.07);border:1px solid rgba(212,175,55,.18);border-radius:20px;padding:6px 14px;cursor:none;transition:all .3s;font-size:.75rem;color:rgba(212,175,55,.6);font-family:'Cinzel',serif;}
+.music-ctrl:hover{background:rgba(212,175,55,.14);color:var(--gold);}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- ══════════════════════════════════════
+     SHARED OVERLAYS (star/fog/candles)
+══════════════════════════════════════ -->
+<div id="star-field" style="position:fixed;inset:0;pointer-events:none;z-index:0;"></div>
+
+<!-- fog -->
+<div class="fog" style="top:72%;height:80px;background:radial-gradient(ellipse at center,rgba(74,144,217,.15) 0%,transparent 70%);animation-duration:26s;animation-delay:0s;"></div>
+<div class="fog" style="top:82%;height:60px;background:radial-gradient(ellipse at center,rgba(74,144,217,.1) 0%,transparent 70%);animation-duration:38s;animation-delay:9s;"></div>
+<div class="fog" style="top:60%;height:100px;background:radial-gradient(ellipse at center,rgba(74,144,217,.07) 0%,transparent 70%);animation-duration:22s;animation-delay:16s;"></div>
+
+<!-- floating candles -->
+<div id="candle-layer" style="position:fixed;inset:0;pointer-events:none;z-index:1;"></div>
+
+<!-- ══════════════════════════════════════
+     PAGE 0 — CINEMATIC INTRO
+══════════════════════════════════════ -->
+<div class="page active" id="pg-intro">
+  <!-- moon -->
+  <div class="moon" id="moon"></div>
+
+  <!-- lightning -->
+  <div class="lightning ltn-1"></div>
+  <div class="lightning ltn-2"></div>
+
+  <!-- owls -->
+  <div class="owl" style="top:16%;animation-duration:22s;animation-delay:0s;font-size:22px;">🦉</div>
+  <div class="owl" style="top:28%;animation-duration:17s;animation-delay:8s;font-size:16px;">🦉</div>
+
+  <!-- train -->
+  <div class="train-track" style="bottom:168px;"></div>
+  <div class="train-wrap" id="train-wrap" style="bottom:171px;">
+    <div class="steam-puff" style="left:38px;width:36px;height:36px;animation-delay:0s;"></div>
+    <div class="steam-puff" style="left:58px;width:28px;height:28px;animation-delay:.45s;"></div>
+    <svg width="380" height="72" viewBox="0 0 380 72" xmlns="http://www.w3.org/2000/svg">
+      <!-- Rails -->
+      <rect x="0" y="63" width="380" height="3" fill="#5a4010" rx="1"/>
+      <rect x="0" y="57" width="380" height="3" fill="#5a4010" rx="1"/>
+      <!-- Sleepers -->
+      <rect x="15" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="44" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="73" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="102" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="131" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="160" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="189" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="218" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="247" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="276" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="305" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="334" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <rect x="363" y="55" width="9" height="13" fill="#4a3008" rx="1"/>
+      <!-- ENGINE -->
+      <rect x="10" y="22" width="100" height="34" fill="#c0392b" rx="4"/>
+      <rect x="10" y="16" width="82" height="14" fill="#a93226" rx="3"/>
+      <ellipse cx="88" cy="16" rx="18" ry="10" fill="#8b6914"/>
+      <rect x="78" y="0" width="12" height="18" fill="#5a4010" rx="2"/>
+      <rect x="73" y="0" width="22" height="5" fill="#4a3008" rx="2"/>
+      <rect x="10" y="18" width="35" height="18" fill="#8b1a1a" rx="2"/>
+      <rect x="15" y="22" width="12" height="10" fill="rgba(180,220,255,.35)" rx="1"/>
+      <circle cx="28" cy="57" r="10" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="28" cy="57" r="4" fill="#4a3008"/>
+      <circle cx="63" cy="57" r="10" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="63" cy="57" r="4" fill="#4a3008"/>
+      <circle cx="98" cy="57" r="10" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="98" cy="57" r="4" fill="#4a3008"/>
+      <line x1="28" y1="57" x2="98" y2="57" stroke="#8b6914" stroke-width="3"/>
+      <rect x="10" y="22" width="100" height="2" fill="#c9a84c"/>
+      <rect x="10" y="50" width="100" height="2" fill="#c9a84c"/>
+      <text x="60" y="42" text-anchor="middle" font-family="serif" font-size="8" fill="#f0d080">HOGWARTS EXPRESS</text>
+      <!-- CARRIAGE 1 -->
+      <rect x="115" y="26" width="78" height="28" fill="#8b1a1a" rx="3"/>
+      <rect x="115" y="20" width="78" height="10" fill="#6b0a1a" rx="2"/>
+      <rect x="122" y="24" width="14" height="12" fill="rgba(180,220,255,.28)" rx="1"/>
+      <rect x="145" y="24" width="14" height="12" fill="rgba(180,220,255,.28)" rx="1"/>
+      <rect x="168" y="24" width="14" height="12" fill="rgba(255,240,180,.35)" rx="1"/>
+      <circle cx="128" cy="57" r="8" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="128" cy="57" r="4" fill="#4a3008"/>
+      <circle cx="158" cy="57" r="8" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="158" cy="57" r="4" fill="#4a3008"/>
+      <circle cx="180" cy="57" r="8" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="180" cy="57" r="4" fill="#4a3008"/>
+      <!-- CARRIAGE 2 -->
+      <rect x="198" y="26" width="78" height="28" fill="#8b1a1a" rx="3"/>
+      <rect x="198" y="20" width="78" height="10" fill="#6b0a1a" rx="2"/>
+      <rect x="205" y="24" width="14" height="12" fill="rgba(180,220,255,.28)" rx="1"/>
+      <rect x="228" y="24" width="14" height="12" fill="rgba(180,220,255,.28)" rx="1"/>
+      <rect x="251" y="24" width="14" height="12" fill="rgba(255,240,180,.35)" rx="1"/>
+      <circle cx="211" cy="57" r="8" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="211" cy="57" r="4" fill="#4a3008"/>
+      <circle cx="241" cy="57" r="8" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="241" cy="57" r="4" fill="#4a3008"/>
+      <circle cx="263" cy="57" r="8" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="263" cy="57" r="4" fill="#4a3008"/>
+      <!-- CARRIAGE 3 -->
+      <rect x="281" y="26" width="78" height="28" fill="#8b1a1a" rx="3"/>
+      <rect x="281" y="20" width="78" height="10" fill="#6b0a1a" rx="2"/>
+      <rect x="288" y="24" width="14" height="12" fill="rgba(180,220,255,.28)" rx="1"/>
+      <rect x="311" y="24" width="14" height="12" fill="rgba(180,220,255,.28)" rx="1"/>
+      <circle cx="294" cy="57" r="8" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="294" cy="57" r="4" fill="#4a3008"/>
+      <circle cx="324" cy="57" r="8" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="324" cy="57" r="4" fill="#4a3008"/>
+      <circle cx="346" cy="57" r="8" fill="#2c2c2c" stroke="#8b6914" stroke-width="2"/>
+      <circle cx="346" cy="57" r="4" fill="#4a3008"/>
+    </svg>
+  </div>
+
+  <!-- Castle -->
+  <div class="castle-wrap">
+    <div class="castle-glow-base"></div>
+    <svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" style="width:100%;height:45vh;display:block;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0B1020" stop-opacity=".96"/>
+          <stop offset="100%" stop-color="#060810"/>
+        </linearGradient>
+        <radialGradient id="mg" cx="50%" cy="0%" r="50%">
+          <stop offset="0%" stop-color="rgba(212,175,55,.07)"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="720" cy="0" rx="320" ry="160" fill="url(#mg)"/>
+      <path d="M0,400 L0,280 L80,280 L80,250 L100,250 L100,230 L120,230 L120,250 L140,250 L140,280 L200,280 L200,260 L220,260 L220,240 L240,240 L240,220 L260,220 L260,200 L280,200 L280,180 L300,180 L300,160 L320,160 L320,180 L340,180 L340,200 L360,200 L360,220 L380,220 L380,240 L400,240 L400,260 L420,260 L420,280 L500,280 L500,240 L510,240 L510,220 L520,220 L520,200 L530,200 L530,180 L540,180 L540,160 L550,160 L550,140 L560,140 L560,120 L570,120 L570,100 L580,100 L580,80 L590,80 L590,60 L600,60 L600,40 L610,40 L610,20 L620,20 L620,40 L630,40 L630,60 L640,60 L640,80 L650,80 L650,100 L660,100 L660,120 L670,120 L670,140 L680,140 L680,160 L690,160 L690,180 L700,180 L700,200 L710,200 L710,220 L720,220 L720,200 L730,200 L730,180 L740,180 L740,160 L750,160 L750,140 L760,140 L760,120 L770,120 L770,100 L780,100 L780,80 L790,80 L790,60 L800,60 L800,40 L810,40 L810,20 L820,20 L820,40 L830,40 L830,60 L840,60 L840,80 L850,80 L850,100 L860,100 L860,120 L870,120 L870,140 L880,140 L880,160 L890,160 L890,180 L900,180 L900,200 L910,200 L910,220 L920,220 L920,180 L930,180 L930,160 L940,160 L940,200 L950,200 L950,240 L960,240 L960,280 L1020,280 L1020,260 L1040,260 L1040,240 L1060,240 L1060,220 L1080,220 L1080,240 L1100,240 L1100,260 L1120,260 L1120,280 L1200,280 L1200,250 L1220,250 L1220,230 L1240,230 L1240,250 L1260,250 L1260,280 L1360,280 L1360,300 L1400,300 L1400,280 L1440,280 L1440,400 Z" fill="url(#cg)"/>
+      <!-- windows -->
+      <rect class="win" x="605" y="78" width="8" height="12" rx="2" fill="rgba(212,175,55,.45)" style="filter:drop-shadow(0 0 4px rgba(212,175,55,.8))"/>
+      <rect class="win" x="618" y="58" width="8" height="12" rx="2" fill="rgba(212,175,55,.45)" style="filter:drop-shadow(0 0 4px rgba(212,175,55,.8));animation-delay:.5s"/>
+      <rect class="win" x="630" y="78" width="8" height="12" rx="2" fill="rgba(212,175,55,.45)" style="filter:drop-shadow(0 0 4px rgba(212,175,55,.8));animation-delay:1s"/>
+      <rect class="win" x="795" y="78" width="8" height="12" rx="2" fill="rgba(212,175,55,.45)" style="filter:drop-shadow(0 0 4px rgba(212,175,55,.8));animation-delay:.8s"/>
+      <rect class="win" x="808" y="58" width="8" height="12" rx="2" fill="rgba(212,175,55,.45)" style="filter:drop-shadow(0 0 4px rgba(212,175,55,.8));animation-delay:1.5s"/>
+      <rect class="win" x="820" y="78" width="8" height="12" rx="2" fill="rgba(212,175,55,.45)" style="filter:drop-shadow(0 0 4px rgba(212,175,55,.8));animation-delay:2s"/>
+      <rect class="win" x="244" y="208" width="8" height="12" rx="2" fill="rgba(212,175,55,.4)" style="filter:drop-shadow(0 0 4px rgba(212,175,55,.7));animation-delay:.3s"/>
+      <rect class="win" x="264" y="208" width="8" height="12" rx="2" fill="rgba(212,175,55,.4)" style="filter:drop-shadow(0 0 4px rgba(212,175,55,.7));animation-delay:1.2s"/>
+      <rect class="win" x="529" y="158" width="8" height="12" rx="2" fill="rgba(212,175,55,.4)" style="filter:drop-shadow(0 0 4px rgba(212,175,55,.7));animation-delay:.7s"/>
+      <rect x="0" y="360" width="1440" height="40" fill="url(#cg)"/>
+    </svg>
+  </div>
+
+  <!-- Center intro content -->
+  <div class="intro-center">
+    <span class="intro-orb">🔮</span>
+    <h1 class="intro-title">Pensieve</h1>
+    <p class="intro-sub">Your Magical Journal</p>
+    <div class="intro-divider"></div>
+    <p class="intro-quote">"It does not do to dwell on dreams and forget to live..."</p>
+    <button class="btn-magical intro-btn" onclick="goTo('login')">✦ Enter the Pensieve ✦</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 1 — LOGIN / REGISTER
+══════════════════════════════════════ -->
+<div class="page" id="pg-login">
+  <!-- same bg elements via shared overlays -->
+  <div class="login-card">
+    <div class="login-logo-wrap">
+      <span class="login-logo-emoji">🔮</span>
+      <div class="login-logo-title">Pensieve</div>
+      <div class="login-logo-sub">Your Magical Journal</div>
+    </div>
+    <div class="login-box">
+      <!-- toggle -->
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="mode-login" onclick="setMode('login')">✨ Enter</button>
+        <button class="mode-btn" id="mode-register" onclick="setMode('register')">🌟 Enroll</button>
+      </div>
+      <!-- form -->
+      <div id="register-only" style="display:none">
+        <div class="form-group">
+          <label class="form-label">WIZARD NAME</label>
+          <input class="magical-input" id="f-username" type="text" placeholder="Your magical name...">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">OWL POST ADDRESS</label>
+        <input class="magical-input" id="f-email" type="email" placeholder="your@owl.post">
+      </div>
+      <div class="form-group">
+        <label class="form-label">SECRET INCANTATION</label>
+        <input class="magical-input" id="f-password" type="password" placeholder="Your secret spell...">
+      </div>
+      <div id="register-house" style="display:none;margin-bottom:1.2rem">
+        <div class="form-label" style="margin-bottom:.6rem">CHOOSE YOUR HOUSE</div>
+        <div class="house-grid" id="house-grid"></div>
+      </div>
+      <div id="login-error" class="error-box" style="display:none"></div>
+      <button class="btn-magical" style="width:100%;text-align:center;margin-bottom:.4rem" onclick="handleAuth()" id="auth-btn">✨ Enter the Pensieve</button>
+      <button class="demo-link" id="demo-link" onclick="fillDemo()">Use demo credentials</button>
+    </div>
+    <p class="login-footer">"It does not do to dwell on dreams and forget to live..."</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 2 — DASHBOARD (GRIMOIRE)
+══════════════════════════════════════ -->
+<div class="page" id="pg-dashboard">
+  <!-- navbar -->
+  <nav class="navbar">
+    <div class="nav-logo" onclick="goTo('dashboard')">
+      <span class="nav-logo-icon">🔮</span>
+      <span class="nav-logo-text">Pensieve</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link active" id="nl-dashboard" onclick="goTo('dashboard')">GRIMOIRE</button>
+      <button class="nav-link" id="nl-stats" onclick="goTo('stats')">PROPHECY</button>
+    </div>
+    <div class="nav-user">
+      <div>
+        <div class="nav-username" id="nav-username">MagicSeeker</div>
+        <div class="nav-house" id="nav-house">Gryffindor · Level 7</div>
+      </div>
+      <div class="nav-avatar" id="nav-avatar" title="Change character" onclick="openCharModal()">⚡</div>
+      <button class="music-ctrl" onclick="toggleMusic()" id="music-btn">
+        <div class="music-vis" id="music-vis">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <span id="music-label">Playing</span>
+      </button>
+      <button class="nav-logout" onclick="handleLogout()">Depart</button>
+    </div>
+  </nav>
+
+  <div class="dash-wrap" id="dash-wrap">
+    <!-- parallax glows -->
+    <div id="pg-glow-l" style="position:fixed;top:20%;left:10%;width:400px;height:400px;background:radial-gradient(circle,rgba(127,90,240,.04) 0%,transparent 70%);border-radius:50%;pointer-events:none;z-index:0;transition:transform .3s ease-out;"></div>
+    <div id="pg-glow-r" style="position:fixed;bottom:20%;right:10%;width:300px;height:300px;background:radial-gradient(circle,rgba(212,175,55,.04) 0%,transparent 70%);border-radius:50%;pointer-events:none;z-index:0;transition:transform .3s ease-out;"></div>
+
+    <div class="dash-header">
+      <p class="dash-greeting">Welcome back,</p>
+      <h1 class="dash-title" id="dash-title">MagicSeeker's Grimoire</h1>
+      <p class="dash-subtitle" id="dash-subtitle">0 memory vials sealed within</p>
+    </div>
+
+    <div class="controls-row">
+      <input class="magical-input" id="search-input" placeholder="🔍 Search memories..." style="flex:1 1 200px;max-width:320px;font-size:.95rem" oninput="renderCards()">
+      <div class="mood-filters" id="mood-filters"></div>
+      <button class="btn-magical" style="margin-left:auto;white-space:nowrap" onclick="openEditor(null)">✦ New Memory</button>
+    </div>
+
+    <div id="journal-grid" class="journal-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 3 — STATS
+══════════════════════════════════════ -->
+<div class="page" id="pg-stats">
+  <nav class="navbar">
+    <div class="nav-logo" onclick="goTo('dashboard')">
+      <span class="nav-logo-icon">🔮</span>
+      <span class="nav-logo-text">Pensieve</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link" id="nl-dashboard2" onclick="goTo('dashboard')">GRIMOIRE</button>
+      <button class="nav-link active" id="nl-stats2" onclick="goTo('stats')">PROPHECY</button>
+    </div>
+    <div class="nav-user">
+      <div>
+        <div class="nav-username" id="nav-username2"></div>
+        <div class="nav-house" id="nav-house2"></div>
+      </div>
+      <div class="nav-avatar" onclick="openCharModal()" id="nav-avatar2">⚡</div>
+      <button class="music-ctrl" onclick="toggleMusic()" id="music-btn2">
+        <div class="music-vis" id="music-vis2">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <span id="music-label2">Playing</span>
+      </button>
+      <button class="nav-logout" onclick="handleLogout()">Depart</button>
+    </div>
+  </nav>
+  <div class="stats-wrap">
+    <div class="stats-header">
+      <span class="stats-orb">🔮</span>
+      <h1 class="stats-title">The Prophecy Hall</h1>
+      <p class="stats-sub">Your magical journey in numbers</p>
+    </div>
+    <div class="stat-orbs-grid" id="stat-orbs"></div>
+    <div class="mood-chart">
+      <h2>EMOTIONAL SPECTRUM</h2>
+      <div id="mood-spectrum"></div>
+    </div>
+    <div class="prophecy-box">
+      <p class="prophecy-label">✦ TODAY'S PROPHECY ✦</p>
+      <p class="prophecy-text" id="prophecy-text"></p>
+    </div>
+    <div class="level-bar">
+      <div class="level-bar-header">
+        <span style="font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.1em;color:rgba(212,175,55,.6)">WIZARD PROGRESSION</span>
+        <span style="font-family:'Cinzel',serif;font-size:.8rem;color:#7F5AF0" id="level-label">Level 1 / 100</span>
+      </div>
+      <div class="level-bar-track"><div class="level-bar-fill" id="level-fill" style="width:0%"></div></div>
+      <p class="level-bar-hint" id="level-hint">Write 3 more entries to advance.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+<!-- EDITOR MODAL -->
+<div class="modal-backdrop" id="editor-modal">
+  <div class="modal-box" id="editor-box">
+    <div class="modal-top-bar" id="editor-top-bar"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="editor-modal-title">✦ NEW MEMORY VIAL ✦</div>
+      <button class="modal-close" onclick="closeEditor()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input class="editor-title-input" id="editor-title" placeholder="Memory Title...">
+      <div style="margin-bottom:1.2rem">
+        <p style="font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.12em;color:rgba(212,175,55,.5);margin-bottom:.6rem">EMOTIONAL RESONANCE</p>
+        <div class="mood-selector" id="mood-selector"></div>
+      </div>
+      <div style="margin-bottom:1.2rem">
+        <textarea class="magical-input editor-textarea" id="editor-content" placeholder="Pour your memories into the pensieve..." rows="10"></textarea>
+      </div>
+      <input class="magical-input" id="editor-tags" placeholder="Tags: magic, dreams, wonder (comma separated)" style="font-size:.9rem">
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-ghost" onclick="closeEditor()">Discard</button>
+      <button class="modal-btn-primary" id="editor-save-btn" onclick="saveEntry()">✨ Seal Memory</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEWER MODAL -->
+<div class="modal-backdrop" id="viewer-modal">
+  <div class="modal-box" id="viewer-box">
+    <div class="modal-top-bar" id="viewer-top-bar"></div>
+    <div class="viewer-parchment-header" id="viewer-header">
+      <div class="viewer-actions">
+        <button class="viewer-edit-btn" id="viewer-edit-btn" onclick="editFromViewer()">Edit</button>
+        <button class="modal-close" onclick="closeViewer()">✕</button>
+      </div>
+      <div class="viewer-mood-row">
+        <span class="viewer-emoji" id="viewer-emoji"></span>
+        <span class="viewer-mood-badge" id="viewer-mood-badge"></span>
+        <span class="viewer-date" id="viewer-date"></span>
+      </div>
+      <h1 class="viewer-title" id="viewer-title"></h1>
+    </div>
+    <div class="modal-body">
+      <div class="viewer-content" id="viewer-content"></div>
+      <div id="viewer-tags" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(212,175,55,.08)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHARACTER MODAL -->
+<div class="modal-backdrop" id="char-modal" style="z-index:600">
+  <div class="modal-box" style="max-width:620px;">
+    <div class="modal-top-bar" style="background:linear-gradient(90deg,transparent,#D4AF37,transparent)"></div>
+    <div class="modal-header">
+      <div class="modal-title">✦ CHOOSE YOUR CHARACTER ✦</div>
+      <button class="modal-close" onclick="closeCharModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-family:'Cormorant Garamond',serif;font-style:italic;color:rgba(212,175,55,.4);margin-bottom:1.2rem;text-align:center">Select your Hogwarts identity</p>
+      <div class="char-grid" id="char-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ════════════════════════════════════════════
+//  DATA & STATE
+// ════════════════════════════════════════════
+const MOODS = [
+  {value:'happy',     emoji:'✨', label:'Joyful',     color:'#D4AF37', glow:'rgba(212,175,55,.3)'},
+  {value:'peaceful',  emoji:'🌿', label:'Serene',     color:'#5A9E6F', glow:'rgba(90,158,111,.3)'},
+  {value:'mysterious',emoji:'🔮', label:'Mysterious', color:'#7F5AF0', glow:'rgba(127,90,240,.3)'},
+  {value:'sad',       emoji:'🌧️',  label:'Melancholy', color:'#4A90D9', glow:'rgba(74,144,217,.3)'},
+  {value:'angry',     emoji:'🔥', label:'Passionate', color:'#E55A1C', glow:'rgba(229,90,28,.3)'},
+  {value:'neutral',   emoji:'📜', label:'Neutral',    color:'#8A7A6A', glow:'rgba(138,122,106,.3)'},
+];
+const MOOD_MAP = Object.fromEntries(MOODS.map(m => [m.value, m]));
+const FILTER_MOODS = ['all',...MOODS.map(m=>m.value)];
+const FILTER_EMOJIS = {all:'🌌',...Object.fromEntries(MOODS.map(m=>[m.value,m.emoji]))};
+
+const HOUSES = [
+  {name:'Gryffindor',color:'#D4AF37'},
+  {name:'Slytherin', color:'#2D7A4F'},
+  {name:'Hufflepuff',color:'#F0C040'},
+  {name:'Ravenclaw', color:'#2654A0'},
+];
+const HOUSE_COLORS = Object.fromEntries(HOUSES.map(h=>[h.name,h.color]));
+
+const CHARACTERS = [
+  {emoji:'⚡',name:'Harry Potter',      role:'The Chosen One',      house:'Gryffindor'},
+  {emoji:'📚',name:'Hermione Granger',  role:'Brightest Witch',     house:'Gryffindor'},
+  {emoji:'🎲',name:'Ron Weasley',       role:'Chess Master',        house:'Gryffindor'},
+  {emoji:'🦁',name:'Neville Longbottom',role:'Herbology Expert',    house:'Gryffindor'},
+  {emoji:'🌙',name:'Luna Lovegood',     role:'Quibbler Believer',   house:'Ravenclaw'},
+  {emoji:'🦅',name:'Cho Chang',         role:'Quidditch Seeker',    house:'Ravenclaw'},
+  {emoji:'🐍',name:'Draco Malfoy',      role:'Pure-blood Heir',     house:'Slytherin'},
+  {emoji:'👁️',name:'Voldemort',         role:'The Dark Lord',       house:'Slytherin'},
+  {emoji:'🌙',name:'Severus Snape',     role:'Potions Master',      house:'Slytherin'},
+  {emoji:'🦉',name:'Albus Dumbledore',  role:'Headmaster',          house:'Hogwarts'},
+  {emoji:'🏅',name:'Minerva McGonagall',role:'Transfiguration',     house:'Hogwarts'},
+  {emoji:'🐾',name:'Sirius Black',      role:'Marauder',            house:'Gryffindor'},
+  {emoji:'🌸',name:'Ginny Weasley',     role:'Quidditch Star',      house:'Gryffindor'},
+  {emoji:'🌻',name:'Cedric Diggory',    role:'Triwizard Champion',  house:'Hufflepuff'},
+  {emoji:'🌿',name:'Newt Scamander',    role:'Magizoologist',       house:'Hufflepuff'},
+  {emoji:'🔮',name:'Remus Lupin',       role:'D.A.D.A. Teacher',    house:'Hogwarts'},
+];
+
+const PROPHECIES = [
+  "The stars align in your favor. A great creative surge approaches.",
+  "Your pen holds more power than you know. Keep writing.",
+  "The memories you seal today will guide you through future darkness.",
+  "A revelation approaches. Stay open to unexpected wisdom.",
+  "Your wizard level grows with each honest word you commit.",
+  "The pensieve remembers what the mind forgets. Trust the process.",
+];
+
+// ── In-memory store (mirrors backend structure) ──
+let state = {
+  user: null,
+  journals: [],
+  selectedChar: CHARACTERS[0],
+  modeLogin: true,
+  selectedHouse: 'Gryffindor',
+  selectedMood: 'neutral',
+  filterMood: 'all',
+  editingEntry: null,
+  viewingEntry: null,
+};
+
+// seed demo user
+const DEMO_EMAIL = 'demo@pensieve.magic';
+const DEMO_PASS  = 'magic123';
+const USERS_DB   = new Map([[DEMO_EMAIL,{id:'demo-1',email:DEMO_EMAIL,username:'MagicSeeker',password:DEMO_PASS,house:'Gryffindor',wizardLevel:7}]]);
+const JOURNALS_DB = new Map([['demo-1',[
+  {id:'j1',title:'The First Enchantment',content:'Today I discovered that magic is not just in wands and spells, but in the quiet moments between breaths. The candles flickered as I wrote these words, and for a moment I swore they danced to the rhythm of my thoughts.',mood:'happy',tags:['discovery','magic','reflection'],createdAt:new Date(Date.now()-7*864e5).toISOString()},
+  {id:'j2',title:'Shadows and Starlight',content:'The library was silent save for the rustling of pages turning themselves. I found a chapter I had not written — or perhaps I had, in another life. The ink glowed faintly gold under moonlight.',mood:'mysterious',tags:['library','mystery','night'],createdAt:new Date(Date.now()-3*864e5).toISOString()},
+  {id:'j3',title:'Storm Over the Towers',content:'Thunder rolled across the stone battlements. I pressed my quill harder, as if the storm outside demanded matching intensity from within. Sometimes the weather knows our hearts better than we do.',mood:'angry',tags:['storm','intensity','writing'],createdAt:new Date(Date.now()-864e5).toISOString()},
+]]]);
+
+// ════════════════════════════════════════════
+//  AUDIO — Hedwig's Theme (Web Audio API)
+// ════════════════════════════════════════════
+let audioCtx, gainNode, musicPlaying = false, oscs = [];
+
+const NOTE = {B3:246.94,C4:261.63,Cs4:277.18,D4:293.66,Ds4:311.13,E4:329.63,F4:349.23,Fs4:369.99,G4:392,Gs4:415.3,A4:440,As4:466.16,B4:493.88,C5:523.25,Cs5:554.37,D5:587.33,Ds5:622.25,E5:659.25,F5:698.46,Fs5:739.99,G5:783.99,Gs5:830.61,A5:880,As5:932.33,B5:987.77,C6:1046.5,Cs6:1108.73,D6:1174.66};
+const T = .36;
+const MELODY = [
+  {n:'B4',t:0},{n:'E5',t:T},{n:'G5',t:1.5*T},{n:'Fs5',t:2*T},{n:'E5',t:3*T},{n:'B5',t:4*T},{n:'As5',t:5*T},{n:'Fs5',t:6.5*T},
+  {n:'E5',t:8*T},{n:'G5',t:9*T},{n:'Fs5',t:9.5*T},{n:'Ds5',t:10*T},{n:'F5',t:11*T},{n:'B4',t:12*T},
+  {n:'B4',t:14*T},{n:'E5',t:15*T},{n:'G5',t:15.5*T},{n:'Fs5',t:16*T},{n:'E5',t:17*T},{n:'B5',t:18*T},{n:'D6',t:19*T},{n:'Cs6',t:21*T},
+  {n:'C6',t:22*T},{n:'Gs5',t:22.5*T},{n:'F5',t:23*T},{n:'G5',t:24*T},{n:'E5',t:25.5*T},{n:'E5',t:26.5*T},{n:'Cs5',t:27*T},{n:'B4',t:28*T},
+];
+const LOOP_LEN = 31 * T;
+
+function scheduleNote(freq, start, dur) {
+  const o = audioCtx.createOscillator(), env = audioCtx.createGain();
+  o.type = 'triangle'; o.frequency.value = freq;
+  env.gain.setValueAtTime(0, start);
+  env.gain.linearRampToValueAtTime(.7, start + .02);
+  env.gain.exponentialRampToValueAtTime(.001, start + dur);
+  o.connect(env); env.connect(gainNode);
+  o.start(start); o.stop(start + dur + .1);
+  oscs.push(o);
+}
+function scheduleLoop() {
+  if (!musicPlaying) return;
+  const t = audioCtx.currentTime;
+  MELODY.forEach(({n, t: nt}) => scheduleNote(NOTE[n], t + nt, T * .8));
+  // bass
+  const bass = audioCtx.createOscillator(), bassEnv = audioCtx.createGain();
+  bass.type = 'sine'; bass.frequency.value = NOTE['E3'] || 164.81;
+  bassEnv.gain.value = .2; bass.connect(bassEnv); bassEnv.connect(gainNode);
+  bass.start(t); bass.stop(t + LOOP_LEN);
+  oscs.push(bass);
+  setTimeout(scheduleLoop, (LOOP_LEN - .1) * 1000);
+}
+function startMusic() {
+  if (musicPlaying) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  gainNode = audioCtx.createGain();
+  const rev = audioCtx.createConvolver();
+  const rLen = audioCtx.sampleRate * 2;
+  const rBuf = audioCtx.createBuffer(2, rLen, audioCtx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = rBuf.getChannelData(c); for (let i = 0; i < rLen; i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/rLen,2); }
+  rev.buffer = rBuf;
+  gainNode.connect(rev); rev.connect(audioCtx.destination);
+  const mg = audioCtx.createGain(); mg.gain.value = .5;
+  gainNode.connect(mg); mg.connect(audioCtx.destination);
+  gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+  gainNode.gain.linearRampToValueAtTime(.07, audioCtx.currentTime + 2);
+  musicPlaying = true;
+  scheduleLoop();
+}
+function stopMusic() {
+  if (!musicPlaying) return;
+  musicPlaying = false;
+  if (gainNode) { gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1); }
+  setTimeout(() => { oscs.forEach(o => { try{o.stop();}catch(e){} }); oscs = []; }, 1200);
+}
+function toggleMusic() {
+  if (musicPlaying) {
+    stopMusic();
+    ['music-vis','music-vis2'].forEach(id => document.getElementById(id)?.classList.add('paused'));
+    ['music-label','music-label2'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent='Silenced'; });
+  } else {
+    startMusic();
+    ['music-vis','music-vis2'].forEach(id => document.getElementById(id)?.classList.remove('paused'));
+    ['music-label','music-label2'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent='Playing'; });
+  }
+}
+
+// ════════════════════════════════════════════
+//  CURSOR
+// ════════════════════════════════════════════
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let cx = 0, cy = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  cx = e.clientX; cy = e.clientY;
+  dot.style.left = cx + 'px'; dot.style.top = cy + 'px';
+  // spark
+  if (Math.random() > .6) {
+    const sp = document.createElement('div');
+    sp.className = 'spark';
+    const sz = Math.random()*4+2;
+    const cols = ['#D4AF37','#F0D060','#7F5AF0','#FFDD95','#fff'];
+    sp.style.cssText = `left:${cx+(Math.random()-.5)*20}px;top:${cy+(Math.random()-.5)*20}px;width:${sz}px;height:${sz}px;background:${cols[Math.floor(Math.random()*cols.length)]};box-shadow:0 0 ${sz*2}px currentColor;`;
+    document.body.appendChild(sp);
+    setTimeout(() => sp.remove(), 600);
+  }
+  // parallax on dashboard
+  if (document.getElementById('pg-dashboard').classList.contains('active')) {
+    const nx = (cx/window.innerWidth-.5), ny = (cy/window.innerHeight-.5);
+    const gl = document.getElementById('pg-glow-l'), gr = document.getElementById('pg-glow-r');
+    if(gl) gl.style.transform = `translate(${nx*30}px,${ny*20}px)`;
+    if(gr) gr.style.transform = `translate(${-nx*20}px,${-ny*15}px)`;
+  }
+});
+(function animRing() {
+  rx += (cx - rx) * .15; ry += (cy - ry) * .15;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+document.addEventListener('mouseover', e => {
+  if (e.target.matches('button,a,input,textarea,[data-hover]')) ring.classList.add('hover');
+});
+document.addEventListener('mouseout', () => ring.classList.remove('hover'));
+
+// ════════════════════════════════════════════
+//  STARS
+// ════════════════════════════════════════════
+(function buildStars() {
+  const sf = document.getElementById('star-field');
+  for (let i = 0; i < 140; i++) {
+    const s = document.createElement('div');
+    const sz = Math.random()*2.5+.5, delay = Math.random()*6, dur = Math.random()*4+3;
+    s.style.cssText = `position:absolute;left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:rgba(255,255,255,${Math.random()*.7+.3});border-radius:50%;animation:twinkle ${dur}s ${delay}s ease-in-out infinite;box-shadow:0 0 ${sz*2}px rgba(255,255,255,.5);`;
+    sf.appendChild(s);
+  }
+})();
+
+// ════════════════════════════════════════════
+//  CANDLES
+// ════════════════════════════════════════════
+(function buildCandles() {
+  const layer = document.getElementById('candle-layer');
+  const positions = [{l:'5%',t:'28%'},{l:'11%',t:'18%'},{l:'88%',t:'32%'},{l:'93%',t:'14%'},{l:'18%',t:'55%'},{l:'82%',t:'50%'},{l:'4%',t:'60%'},{l:'96%',t:'65%'}];
+  positions.forEach((p, i) => {
+    const c = document.createElement('div');
+    c.className = 'candle';
+    c.style.cssText = `position:absolute;left:${p.l};top:${p.t};transform:scale(${.6+i*.07});animation-delay:${i*.7}s;animation-duration:${4+i*.5}s;`;
+    c.innerHTML = `<div class="candle-flame"></div><div class="candle-glow"></div><div class="candle-wax"></div>`;
+    layer.appendChild(c);
+  });
+})();
+
+// ════════════════════════════════════════════
+//  PAGE ROUTING
+// ════════════════════════════════════════════
+const PAGES = {intro:'pg-intro', login:'pg-login', dashboard:'pg-dashboard', stats:'pg-stats'};
+
+function goTo(page) {
+  Object.entries(PAGES).forEach(([k, id]) => {
+    document.getElementById(id).classList.toggle('active', k === page);
+  });
+  // handle overflow for scrollable pages
+  document.body.style.overflow = (page === 'dashboard' || page === 'stats') ? 'hidden' : 'hidden';
+  // navbar active
+  document.getElementById('nl-dashboard')?.classList.toggle('active', page==='dashboard');
+  document.getElementById('nl-stats')?.classList.toggle('active', page==='stats');
+  document.getElementById('nl-dashboard2')?.classList.toggle('active', page==='dashboard');
+  document.getElementById('nl-stats2')?.classList.toggle('active', page==='stats');
+
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'stats') renderStats();
+}
+
+// ════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════
+let loginMode = true;
+
+function setMode(m) {
+  loginMode = m === 'login';
+  document.getElementById('mode-login').classList.toggle('active', loginMode);
+  document.getElementById('mode-register').classList.toggle('active', !loginMode);
+  document.getElementById('register-only').style.display = loginMode ? 'none' : 'block';
+  document.getElementById('register-house').style.display = loginMode ? 'none' : 'block';
+  document.getElementById('demo-link').style.display = loginMode ? 'block' : 'none';
+  document.getElementById('auth-btn').textContent = loginMode ? '✨ Enter the Pensieve' : '🌟 Begin Your Journey';
+  document.getElementById('login-error').style.display = 'none';
+}
+
+function buildHouseGrid() {
+  const g = document.getElementById('house-grid'); g.innerHTML = '';
+  HOUSES.forEach(h => {
+    const b = document.createElement('button');
+    b.className = 'house-btn' + (state.selectedHouse === h.name ? ' active' : '');
+    b.style.color = state.selectedHouse === h.name ? h.color : '';
+    b.style.borderColor = state.selectedHouse === h.name ? h.color : '';
+    b.textContent = h.name;
+    b.onclick = () => {
+      state.selectedHouse = h.name;
+      buildHouseGrid();
+    };
+    g.appendChild(b);
+  });
+}
+buildHouseGrid();
+
+function fillDemo() {
+  document.getElementById('f-email').value = DEMO_EMAIL;
+  document.getElementById('f-password').value = DEMO_PASS;
+}
+
+function handleAuth() {
+  const email = document.getElementById('f-email').value.trim();
+  const pass  = document.getElementById('f-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+
+  if (!email || !pass) { errEl.textContent = '⚠️ Please fill all fields.'; errEl.style.display = 'block'; return; }
+
+  if (loginMode) {
+    const u = USERS_DB.get(email);
+    if (!u || u.password !== pass) { errEl.textContent = '⚠️ Invalid credentials.'; errEl.style.display = 'block'; return; }
+    state.user = u;
+    if (!JOURNALS_DB.has(u.id)) JOURNALS_DB.set(u.id, []);
+  } else {
+    const uname = document.getElementById('f-username').value.trim();
+    if (!uname) { errEl.textContent = '⚠️ Please enter a wizard name.'; errEl.style.display = 'block'; return; }
+    if (USERS_DB.has(email)) { errEl.textContent = '⚠️ Email already registered.'; errEl.style.display = 'block'; return; }
+    const newUser = {id:'u-'+Date.now(), email, username:uname, password:pass, house:state.selectedHouse, wizardLevel:1};
+    USERS_DB.set(email, newUser);
+    JOURNALS_DB.set(newUser.id, []);
+    state.user = newUser;
+  }
+  state.journals = JOURNALS_DB.get(state.user.id) || [];
+  syncUserDisplay();
+  startMusic();
+  goTo('dashboard');
+}
+
+function handleLogout() {
+  stopMusic();
+  state.user = null; state.journals = [];
+  goTo('intro');
+}
+
+function syncUserDisplay() {
+  const u = state.user; if (!u) return;
+  const hc = HOUSE_COLORS[u.house] || '#D4AF37';
+  document.getElementById('nav-username').textContent = u.username;
+  document.getElementById('nav-username2').textContent = u.username;
+  document.getElementById('nav-house').textContent = `${u.house} · Level ${u.wizardLevel}`;
+  document.getElementById('nav-house2').textContent = `${u.house} · Level ${u.wizardLevel}`;
+  document.getElementById('nav-house').style.color = hc;
+  document.getElementById('nav-house2').style.color = hc;
+  document.getElementById('dash-title').textContent = `${u.username}'s Grimoire`;
+}
+
+// ════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════
+function buildMoodFilters() {
+  const el = document.getElementById('mood-filters'); if (!el) return;
+  el.innerHTML = '';
+  FILTER_MOODS.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'mood-pill' + (state.filterMood === m ? ' active' : '');
+    b.textContent = `${FILTER_EMOJIS[m]} ${m.toUpperCase()}`;
+    b.onclick = () => { state.filterMood = m; buildMoodFilters(); renderCards(); };
+    el.appendChild(b);
+  });
+}
+
+function renderDashboard() {
+  syncUserDisplay();
+  buildMoodFilters();
+  renderCards();
+  const u = state.user;
+  document.getElementById('dash-subtitle').textContent = `${state.journals.length} memory ${state.journals.length===1?'vial':'vials'} sealed within`;
+}
+
+function renderCards() {
+  const grid = document.getElementById('journal-grid'); if (!grid) return;
+  const search = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const filtered = state.journals.filter(j => {
+    const mm = state.filterMood === 'all' || j.mood === state.filterMood;
+    const ms = !search || j.title.toLowerCase().includes(search) || j.content.toLowerCase().includes(search);
+    return mm && ms;
+  });
+  document.getElementById('dash-subtitle').textContent = `${state.journals.length} memory ${state.journals.length===1?'vial':'vials'} sealed within`;
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><span class="empty-icon">📜</span><p class="empty-title">${search||state.filterMood!=='all'?'NO MEMORIES FOUND':'YOUR PENSIEVE AWAITS'}</p><p class="empty-sub">${search||state.filterMood!=='all'?'Try different words or filters':'Begin writing your first magical memory'}</p></div>`;
+    return;
+  }
+  grid.innerHTML = '';
+  filtered.forEach((j, i) => {
+    const m = MOOD_MAP[j.mood] || MOOD_MAP.neutral;
+    const card = document.createElement('div');
+    card.className = 'jcard';
+    card.style.cssText = `--mc:${m.color};--mg:${m.glow};border:1px solid ${m.color}28;animation-delay:${i*.07}s;box-shadow:0 4px 20px rgba(0,0,0,.4);`;
+    card.innerHTML = `
+      <div class="jcard-stripe"></div>
+      <div class="jcard-orb"></div>
+      <div class="jcard-header">
+        <div class="jcard-mood">
+          <span class="jcard-mood-emoji" style="filter:drop-shadow(0 0 6px ${m.color})">${m.emoji}</span>
+          <span class="jcard-mood-badge" style="color:${m.color};background:${m.color}15;border:1px solid ${m.color}30">${m.label}</span>
+        </div>
+        <span class="jcard-date">${fmtDate(j.createdAt)}</span>
+      </div>
+      <h3 class="jcard-title">${esc(j.title)}</h3>
+      <p class="jcard-preview">${esc(j.content)}</p>
+      <div class="jcard-footer">
+        <div class="jcard-tags">${(j.tags||[]).slice(0,3).map(t=>`<span class="jcard-tag">#${esc(t)}</span>`).join('')}</div>
+        <button class="jcard-del" data-id="${j.id}" onclick="deleteEntry(event,'${j.id}')">✕</button>
+      </div>
+    `;
+    card.addEventListener('click', e => { if (!e.target.classList.contains('jcard-del')) openViewer(j); });
+    card.style.cursor = 'none';
+    grid.appendChild(card);
+  });
+}
+
+// ════════════════════════════════════════════
+//  STATS
+// ════════════════════════════════════════════
+function renderStats() {
+  if (!state.user) return;
+  const j = state.journals;
+  const lvl = state.user.wizardLevel;
+  const streak = Math.min(j.length, 7);
+  const moodCounts = j.reduce((acc, e) => { acc[e.mood]=(acc[e.mood]||0)+1; return acc; }, {});
+
+  // orbs
+  document.getElementById('stat-orbs').innerHTML = [
+    {label:'MEMORIES SEALED', value:j.length, color:'#D4AF37', emoji:'📜', delay:.1},
+    {label:'WIZARD LEVEL',    value:lvl,       color:'#7F5AF0', emoji:'⚡', delay:.2},
+    {label:'DAY STREAK',      value:streak+'d',color:'#E55A1C', emoji:'🔥', delay:.3},
+  ].map(({label,value,color,emoji,delay}) => `
+    <div class="stat-orb" style="animation-delay:${delay}s;background:radial-gradient(circle at center,${color}08 0%,rgba(11,16,32,.95) 70%);border:1px solid ${color}22;box-shadow:0 0 30px ${color}0a">
+      <span class="stat-orb-emoji" style="filter:drop-shadow(0 0 12px ${color})">${emoji}</span>
+      <div>
+        <p class="stat-orb-val" style="color:${color}">${value}</p>
+        <p class="stat-orb-label">${label}</p>
+      </div>
+    </div>
+  `).join('');
+
+  // mood spectrum
+  document.getElementById('mood-spectrum').innerHTML = MOODS.filter(m => moodCounts[m.value]).map((m, i) => {
+    const cnt = moodCounts[m.value] || 0;
+    const pct = j.length ? (cnt/j.length*100) : 0;
+    return `<div class="mood-bar-row">
+      <span class="mood-bar-emoji">${m.emoji}</span>
+      <span class="mood-bar-label" style="color:${m.color};font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.08em">${m.label}</span>
+      <div class="mood-bar-track"><div class="mood-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,${m.color}80,${m.color});box-shadow:0 0 8px ${m.color}60"></div></div>
+      <span class="mood-bar-count" style="color:${m.color}">${cnt}</span>
+    </div>`;
+  }).join('') || '<p style="color:rgba(212,175,55,.3);font-style:italic">No entries yet.</p>';
+
+  // prophecy
+  document.getElementById('prophecy-text').textContent = `"${PROPHECIES[Math.floor(Math.random()*PROPHECIES.length)]}"`;
+
+  // level bar
+  document.getElementById('level-label').textContent = `Level ${lvl} / 100`;
+  document.getElementById('level-fill').style.width = lvl + '%';
+  document.getElementById('level-hint').textContent = `Write 3 more entries to advance to Level ${lvl+1}`;
+}
+
+// ════════════════════════════════════════════
+//  EDITOR MODAL
+// ════════════════════════════════════════════
+function buildMoodSelector() {
+  const sel = document.getElementById('mood-selector'); sel.innerHTML = '';
+  MOODS.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'mood-sel-btn' + (state.selectedMood === m.value ? ' active' : '');
+    b.style.color = state.selectedMood === m.value ? m.color : '';
+    b.style.borderColor = state.selectedMood === m.value ? m.color : '';
+    b.style.background = state.selectedMood === m.value ? m.color+'20' : '';
+    b.textContent = `${m.emoji} ${m.label}`;
+    b.onclick = () => { state.selectedMood = m.value; buildMoodSelector(); updateEditorTheme(); };
+    sel.appendChild(b);
+  });
+}
+
+function updateEditorTheme() {
+  const m = MOOD_MAP[state.selectedMood] || MOOD_MAP.neutral;
+  document.getElementById('editor-top-bar').style.background = `linear-gradient(90deg,transparent,${m.color},transparent)`;
+  document.getElementById('editor-box').style.border = `1px solid ${m.color}35`;
+  document.getElementById('editor-box').style.boxShadow = `0 0 80px rgba(0,0,0,.95),0 0 30px ${m.color}15`;
+  const sb = document.getElementById('editor-save-btn');
+  sb.style.background = `${m.color}20`;
+  sb.style.border = `1px solid ${m.color}55`;
+  sb.style.color = m.color;
+}
+
+function openEditor(entry) {
+  state.editingEntry = entry;
+  state.selectedMood = entry?.mood || 'neutral';
+  document.getElementById('editor-modal-title').textContent = entry ? '✦ EDIT MEMORY ✦' : '✦ NEW MEMORY VIAL ✦';
+  document.getElementById('editor-title').value = entry?.title || '';
+  document.getElementById('editor-content').value = entry?.content || '';
+  document.getElementById('editor-tags').value = (entry?.tags||[]).join(', ');
+  buildMoodSelector();
+  updateEditorTheme();
+  document.getElementById('editor-modal').classList.add('open');
+}
+function closeEditor() { document.getElementById('editor-modal').classList.remove('open'); }
+
+function saveEntry() {
+  const title   = document.getElementById('editor-title').value.trim();
+  const content = document.getElementById('editor-content').value.trim();
+  if (!title || !content) return;
+  const tags = document.getElementById('editor-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const now = new Date().toISOString();
+  if (state.editingEntry) {
+    const idx = state.journals.findIndex(j => j.id === state.editingEntry.id);
+    if (idx >= 0) state.journals[idx] = {...state.journals[idx], title, content, mood:state.selectedMood, tags, updatedAt:now};
+  } else {
+    const newE = {id:'j-'+Date.now(), title, content, mood:state.selectedMood, tags, createdAt:now, updatedAt:now};
+    state.journals.unshift(newE);
+    // level up
+    if (state.journals.length % 3 === 0) { state.user.wizardLevel = Math.min(100, state.user.wizardLevel + 1); syncUserDisplay(); }
+  }
+  JOURNALS_DB.set(state.user.id, state.journals);
+  closeEditor();
+  renderCards();
+}
+
+function deleteEntry(e, id) {
+  e.stopPropagation();
+  if (!confirm('Vanish this memory from the Pensieve?')) return;
+  state.journals = state.journals.filter(j => j.id !== id);
+  JOURNALS_DB.set(state.user.id, state.journals);
+  renderCards();
+}
+
+// ════════════════════════════════════════════
+//  VIEWER MODAL
+// ════════════════════════════════════════════
+function openViewer(entry) {
+  state.viewingEntry = entry;
+  const m = MOOD_MAP[entry.mood] || MOOD_MAP.neutral;
+  document.getElementById('viewer-top-bar').style.background = `linear-gradient(90deg,transparent,${m.color},transparent)`;
+  document.getElementById('viewer-box').style.border = `1px solid ${m.color}35`;
+  document.getElementById('viewer-box').style.boxShadow = `0 0 100px rgba(0,0,0,.95),0 0 40px ${m.color}12`;
+  document.getElementById('viewer-emoji').textContent = m.emoji;
+  document.getElementById('viewer-emoji').style.filter = `drop-shadow(0 0 10px ${m.color})`;
+  document.getElementById('viewer-mood-badge').textContent = m.label;
+  document.getElementById('viewer-mood-badge').style.color = m.color;
+  document.getElementById('viewer-mood-badge').style.background = m.color+'15';
+  document.getElementById('viewer-mood-badge').style.border = `1px solid ${m.color}28`;
+  document.getElementById('viewer-date').textContent = fmtDateLong(entry.createdAt);
+  document.getElementById('viewer-title').textContent = entry.title;
+  document.getElementById('viewer-edit-btn').style.color = m.color;
+  document.getElementById('viewer-edit-btn').style.background = m.color+'15';
+  document.getElementById('viewer-edit-btn').style.border = `1px solid ${m.color}35`;
+  document.getElementById('viewer-header').style.background = `radial-gradient(ellipse at top,${m.color}07 0%,transparent 60%)`;
+  document.getElementById('viewer-content').innerHTML = entry.content.split('\n').map(p=>`<p>${esc(p)}</p>`).join('');
+  const tagsEl = document.getElementById('viewer-tags');
+  tagsEl.innerHTML = (entry.tags||[]).map(t=>`<span class="jcard-tag">#${esc(t)}</span>`).join('');
+  tagsEl.style.display = entry.tags?.length ? 'flex' : 'none';
+  document.getElementById('viewer-modal').classList.add('open');
+}
+function closeViewer() { document.getElementById('viewer-modal').classList.remove('open'); }
+function editFromViewer() {
+  closeViewer();
+  if (state.viewingEntry) openEditor(state.viewingEntry);
+}
+
+// click outside to close
+['editor-modal','viewer-modal','char-modal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) { if(e.target===this) this.classList.remove('open'); });
+});
+
+// ════════════════════════════════════════════
+//  CHARACTER MODAL
+// ════════════════════════════════════════════
+function buildCharGrid() {
+  const g = document.getElementById('char-grid'); g.innerHTML = '';
+  const HOUSE_PILL_COLORS = {Gryffindor:'#c0392b',Slytherin:'#27ae60',Hufflepuff:'#f39c12',Ravenclaw:'#2980b9',Hogwarts:'#8b6914'};
+  CHARACTERS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'char-item' + (state.selectedChar.name === c.name ? ' selected' : '');
+    const hc = HOUSE_PILL_COLORS[c.house] || '#8b6914';
+    el.innerHTML = `<span class="char-emoji">${c.emoji}</span><div class="char-name">${c.name}</div><div class="char-role">${c.role}</div><span class="char-house-pill" style="background:${hc}18;color:${hc};border:1px solid ${hc}30">${c.house}</span>`;
+    el.onclick = () => selectChar(c);
+    g.appendChild(el);
+  });
+}
+function openCharModal() { buildCharGrid(); document.getElementById('char-modal').classList.add('open'); }
+function closeCharModal() { document.getElementById('char-modal').classList.remove('open'); }
+function selectChar(c) {
+  state.selectedChar = c;
+  ['nav-avatar','nav-avatar2'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=c.emoji; });
+  closeCharModal();
+}
+
+// ════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════
+const MONTHS_S = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_L = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS_L   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function fmtDate(iso)     { const d=new Date(iso); return `${MONTHS_S[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; }
+function fmtDateLong(iso) { const d=new Date(iso); return `${DAYS_L[d.getDay()]}, ${MONTHS_L[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>
